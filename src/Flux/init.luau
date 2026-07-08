@@ -39,6 +39,15 @@ export type Component = Controller.Component
 
 --[=[
 	@within Flux
+	@interface Controller
+
+	A mounted GUI controller returned by `MountScreenGui`, `MountSurfaceGui`, and
+	`MountBillboardGui`. Use this type when storing or passing mounted controllers around.
+]=]
+export type Controller = Controller.Self
+
+--[=[
+	@within Flux
 	@interface State
 
 	A reactive state object. Create these using `Flux:State` and pass them to
@@ -75,9 +84,9 @@ type Flux = {
 	Compose: (self: Flux, components: {Component}) -> Component,
 	Tween: <T>(self: Flux, source: State<T>, tweenInfo: TweenInfo) -> AnimatedState<T>,
 	Spring: <T>(self: Flux, source: State<T>, speed: number, damping: number) -> AnimatedState<T>,
-	MountScreenGui: (self: Flux, gui: ScreenGui) -> Controller.Self,
-	MountSurfaceGui: (self: Flux, gui: SurfaceGui, adornee: Instance?, face: Enum.NormalId?) -> Controller.Self,
-	MountBillboardGui: (self: Flux, gui: BillboardGui, adornee: Instance?) -> Controller.Self,
+	MountScreenGui: (self: Flux, gui: ScreenGui) -> Controller,
+	MountSurfaceGui: (self: Flux, gui: SurfaceGui, adornee: Instance?, face: Enum.NormalId?) -> Controller,
+	MountBillboardGui: (self: Flux, gui: BillboardGui, adornee: Instance?) -> Controller,
 }
 
 --[=[
@@ -338,7 +347,7 @@ end
 	Parents the given `ScreenGui` to the local player's `PlayerGui` and returns a `Controller`
 	that owns its lifecycle. The caller is responsible for cloning templates before passing them in.
 ]=]
-function Flux.MountScreenGui(_self: Flux, gui: ScreenGui): Controller.Self
+function Flux.MountScreenGui(_self: Flux, gui: ScreenGui): Controller
 	assert(typeof(gui) == "Instance" and gui:IsA("ScreenGui"), "[Flux] MountScreenGui: gui must be a ScreenGui")
 
 	local localPlayer = Players.LocalPlayer
@@ -360,7 +369,7 @@ end
 	responsible for cloning templates before passing them in. The `adornee` may be omitted to mount
 	the GUI now and assign its `Adornee` later.
 ]=]
-function Flux.MountSurfaceGui(_self: Flux, gui: SurfaceGui, adornee: Instance?, face: Enum.NormalId?): Controller.Self
+function Flux.MountSurfaceGui(_self: Flux, gui: SurfaceGui, adornee: Instance?, face: Enum.NormalId?): Controller
 	assert(typeof(gui) == "Instance" and gui:IsA("SurfaceGui"), "[Flux] MountSurfaceGui: gui must be a SurfaceGui")
 	if adornee ~= nil then
 		assert(typeof(adornee) == "Instance", "[Flux] MountSurfaceGui: adornee must be an Instance")
@@ -393,7 +402,7 @@ end
 	templates before passing them in. The `adornee` may be omitted to mount the GUI now and assign
 	its `Adornee` later.
 ]=]
-function Flux.MountBillboardGui(_self: Flux, gui: BillboardGui, adornee: Instance?): Controller.Self
+function Flux.MountBillboardGui(_self: Flux, gui: BillboardGui, adornee: Instance?): Controller
 	assert(typeof(gui) == "Instance" and gui:IsA("BillboardGui"), "[Flux] MountBillboardGui: gui must be a BillboardGui")
 	if adornee ~= nil then
 		assert(typeof(adornee) == "Instance", "[Flux] MountBillboardGui: adornee must be an Instance")
